@@ -2,110 +2,267 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>System Scan</title>
+<title>Eid Hacker Prank Ultra Pro</title>
+
 <style>
-    body {
-        background: black;
-        color: lime;
-        font-family: monospace;
-        padding: 10px;
-        height: 100vh;
-        margin: 0;
-        overflow: hidden;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    #terminal {
-        white-space: pre-line;
-        font-size: 20px;
-        width: 100%;
-    }
-    .centered {
-        text-align: center;
-        line-height: 1.5;
-    }
-    .eid-text {
-        font-size: 60px;
-        font-weight: bold;
-    }
-    button {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        padding: 15px 30px;
-        background: red;
-        color: white;
-        border: none;
-        cursor: pointer;
-        font-weight: bold;
-        font-size: 18px;
-    }
+body{
+margin:0;
+background:black;
+font-family:monospace;
+overflow:hidden;
+}
+
+#eid{
+position:fixed;
+top:25%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:60px;
+color:#ff9900;
+font-weight:bold;
+text-align:center;
+}
+
+#options{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+display:none;
+flex-direction:column;
+gap:20px;
+align-items:center;
+}
+
+.optionBtn{
+padding:15px 30px;
+font-size:20px;
+border:none;
+border-radius:12px;
+background:#ff9900;
+color:white;
+cursor:pointer;
+}
+
+#prankScreen{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(#000,#111);
+color:#39ff14;
+display:none;
+flex-direction:column;
+padding:20px;
+font-size:20px;
+overflow-y:auto;
+}
+
+.flicker{
+animation:flicker 0.2s infinite;
+}
+
+@keyframes flicker{
+0%{opacity:1}
+50%{opacity:0.6}
+100%{opacity:1}
+}
+
+#flash{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:white;
+opacity:0;
+pointer-events:none;
+}
 </style>
 </head>
+
 <body>
 
-<div id="terminal"></div>
-<button onclick="startPrank()">Click to Continue</button>
+<div id="eid">Let's Start</div>
 
-<audio id="eidSound" src="https://www.soundjay.com/human/sounds/applause-8.mp3"></audio>
+<div id="options">
+
+<div>
+Select connection<br>
+<button class="optionBtn" data-connection="WiFi">WiFi</button>
+<button class="optionBtn" data-connection="Mobile Data">Mobile Data</button>
+</div>
+
+<div>
+Select device<br>
+<button class="optionBtn" data-device="iPhone">iPhone</button>
+<button class="optionBtn" data-device="Android">Android</button>
+<button class="optionBtn" data-device="System">System</button>
+</div>
+
+</div>
+
+<div id="prankScreen"></div>
+<div id="flash"></div>
 
 <script>
-const terminal = document.getElementById("terminal");
-const sound = document.getElementById("eidSound");
 
-const messages = [
-    "⚠️ SYSTEM BREACH DETECTED ⚠️",
-    "Scanning Your Mobile...",
-    "Transferring Your Files...",
-    "Transferring Your Passwords...",
-    "Extracting personal files...",
-    "Uploading passwords to server...",
-    "Tracking location...",
-    "Your Data Transfer Complete...",
-    "Thanks For Cooperation 😈..."
+function playSound(url){
+let audio = new Audio(url);
+audio.volume = 0.4;
+audio.play();
+}
+
+function beep(){
+playSound("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+}
+
+function shutter(){
+playSound("https://actions.google.com/sounds/v1/camera/camera_shutter.ogg");
+}
+
+function siren(){
+playSound("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+}
+
+function flash(){
+let f=document.getElementById("flash");
+f.style.opacity="1";
+setTimeout(()=>{ f.style.opacity="0"; },150);
+}
+
+function typeLine(container,text,speed=30){
+let line=document.createElement("div");
+line.classList.add("flicker");
+container.appendChild(line);
+
+let i=0;
+
+let t=setInterval(()=>{
+if(i < text.length){
+line.textContent += text[i];
+i++;
+container.scrollTop = container.scrollHeight;
+}else{
+clearInterval(t);
+}
+},speed);
+}
+
+function startPrank(connection,device){
+
+document.getElementById("eid").style.display="none";
+document.getElementById("options").style.display="none";
+
+let screen=document.getElementById("prankScreen");
+screen.style.display="flex";
+
+if(device==="Android" || device==="iPhone"){
+screen.style.fontSize="26px";
+}
+
+let ip=`192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+
+let lat=(29 + Math.random()).toFixed(4);
+let lon=(71 + Math.random()).toFixed(4);
+
+let messages=[
+`Connection type: ${connection}`,
+`Device detected: ${device}`,
+`Scanning network ports...`,
+`Signal strength ▂▄▆█`,
+`Fetching IP address: ${ip}`,
+`Locating GPS coordinates...`,
+`Latitude: ${lat}`,
+`Longitude: ${lon}`,
+`Location: Bahawalpur, Punjab, Pakistan`,
+`Bypassing firewall security...`,
+`Injecting exploit payload...`,
+`Opening secure socket tunnel...`,
+`Accessing device storage...`,
+`Accessing camera module...`,
+`Camera accessed successfully`,
+`Capturing screenshot...`,
+`Encrypting sensitive files...`,
+`Preparing remote transfer channel...`
 ];
 
-let i = 0;
+let delay=0;
 
-function startPrank() {
-    document.querySelector("button").style.display = "none";
-    openFullscreen();
-    typeMessage();
+messages.forEach(msg=>{
+setTimeout(()=>{
+if(msg.includes("Capturing")){
+shutter();
+flash();
+}else{
+beep();
+}
+typeLine(screen,msg);
+},delay);
+delay+=1100;
+});
+
+setTimeout(()=>{
+
+let line=document.createElement("div");
+screen.appendChild(line);
+
+let progress=0;
+
+let loading=setInterval(()=>{
+
+progress++;
+
+let filled = Math.floor(progress/5);
+let bar="█".repeat(filled) + " ".repeat(20-filled);
+
+line.textContent=`Data transfer: [${bar}] ${progress}%`;
+
+if(progress>=100){
+clearInterval(loading);
+siren();
+
+setTimeout(()=>{
+
+screen.innerHTML = `
+<h1 style="color:gold; text-align:center;">
+🎉 EID MUBARAK 🎉<br>
+My Friend😄
+</h1>
+`;
+
+},2000);
+
 }
 
-function typeMessage() {
-    if (i < messages.length) {
-        terminal.innerHTML += messages[i] + "\n";
-        i++;
-        setTimeout(typeMessage, 900);
-    } else {
-        setTimeout(showPrank, 1500);
-    }
+},120);
+
+},delay);
+
 }
 
-function showPrank() {
-    document.body.style.background = "black";
-    terminal.classList.add("centered");
-    terminal.innerHTML = "<div class='eid-text'>🎉 EID MUBARAK 🎉<br>My Love My Honey Marij😘😘😘</div>";
-    terminal.style.color = "gold";
-
-    // ensure sound plays after user interaction
-    sound.currentTime = 0;
-    sound.play().catch(() => {});
+function showOptions(){
+document.getElementById("eid").style.display="none";
+document.getElementById("options").style.display="flex";
 }
 
-function openFullscreen() {
-    let elem = document.documentElement;
-    if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) {
-        elem.msRequestFullscreen();
-    }
+let connection=null;
+let device=null;
+
+document.querySelectorAll(".optionBtn").forEach(btn=>{
+btn.onclick=()=>{
+if(btn.dataset.connection) connection=btn.dataset.connection;
+if(btn.dataset.device) device=btn.dataset.device;
+
+if(connection && device){
+startPrank(connection,device);
 }
+}
+});
+
+setTimeout(showOptions,3000);
+
 </script>
 
 </body>
